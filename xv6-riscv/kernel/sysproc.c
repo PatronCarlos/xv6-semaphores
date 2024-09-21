@@ -5,6 +5,9 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "semaphores.h"
+#include "assert.h"
+
 
 uint64
 sys_exit(void)
@@ -89,3 +92,30 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+/*A completar
+uint64 
+sys_sem_open 
+{
+
+}
+
+uint64 
+sys_sem_close 
+{
+
+}
+
+uint64 
+sys_sem_up 
+{
+
+}
+
+uint64 
+sys_sem_down 
+{
+
+}
+
+*/
