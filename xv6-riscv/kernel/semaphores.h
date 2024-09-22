@@ -5,11 +5,14 @@
 
 #define MAX_SEMAPHORES 128
 
+typedef enum  { false, true } bool; 
+
 struct semaphore {
   int value;
-  int in_use;
+  bool in_use;
   struct spinlock lock;
 };
+
 struct semaphore semaphores[MAX_SEMAPHORES]; 
 /*Cada semáforo tiene un "nombre" que lo identifica con el kernel, en nuestro caso
 los nombres son números enteros entre 0 y un límite máximo. 

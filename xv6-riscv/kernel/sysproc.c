@@ -6,7 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "semaphores.h"
-#include "assert.h"
+
 
 
 uint64
@@ -93,27 +93,50 @@ sys_uptime(void)
   return xticks;
 }
 
+uint64 
+sys_sem_open(void)
+
+{
+  int sem, value;
+  argint(0, &sem);
+  argint(1, &value);
+//argint: indice primero y luego puntero a variable int. 0 es indice de sem, 1 de value.
+
+  if (sem < 0 || value < 0 ||sem >= MAX_SEMAPHORES) {
+    return -1;
+  }
+
+  acquire(&semaphores[sem].lock); 
+  //Busca obtener el lock del semaforo en posición sem.
+  //Esto impide que otros procesos trabajen con ese semáforo mientras sem_open lo use.
+
+  if (semaphores[sem].in_use) { //si ya estaba en uso, devuelve error.
+    release(&semaphores[sem].lock);
+    return -1;
+  } 
+
+  semaphores[sem].in_use = true; //Activa el semáforo para que pueda ser modificado por sem_up y sem_down
+  semaphores[sem].value = value;
+  release(&semaphores[sem].lock); //libera el lock, así lo pueden usar otros programas.
+
+  return 0;
+}
+
 /*A completar
 uint64 
-sys_sem_open 
+sys_sem_close(void)
 {
 
 }
 
 uint64 
-sys_sem_close 
+sys_sem_up(void)
 {
 
 }
 
 uint64 
-sys_sem_up 
-{
-
-}
-
-uint64 
-sys_sem_down 
+sys_sem_down(void)
 {
 
 }
