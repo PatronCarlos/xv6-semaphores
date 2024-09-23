@@ -24,4 +24,4 @@ int sem_close(int sem);
 int sem_up(int sem);
 int sem_down(int sem);
 
-#endif SEMAPHORES_H
+#endif 
