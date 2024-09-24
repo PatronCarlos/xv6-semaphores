@@ -1,11 +1,10 @@
 #ifndef SEMAPHORES_H
 #define SEMAPHORES_H
-
+#include "stdbool.h"
 #include "spinlock.h"
 
 #define MAX_SEMAPHORES 128
 
-typedef enum  { false, true } bool; 
 
 struct semaphore {
   int value;
