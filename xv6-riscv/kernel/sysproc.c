@@ -7,8 +7,6 @@
 #include "proc.h"
 #include "semaphores.h"
 
-
-
 uint64
 sys_exit(void)
 {
@@ -95,7 +93,6 @@ sys_uptime(void)
 
 uint64 
 sys_sem_open(void)
-
 {
   int sem, value;
   argint(0, &sem);
@@ -134,11 +131,28 @@ sys_sem_up(void)
 {
 
 }
+*/
 
 uint64 
 sys_sem_down(void)
 {
+  int sem;
+  argint(0, &sem);
 
+  acquire(&semaphores[sem].lock); 
+
+  if(semaphores[sem].value < 0) { //
+    release(&semaphores[sem].lock);
+    return 0; // 0 for an error due to lab2 requirements
+  }
+
+  // by convention: 0 indicates that semaphore is shared between threads in the same process.
+  if(semaphores[sem].value == 0) {
+    sleep(&semaphores[sem], &semaphores[sem].lock); // Block the process until semaphore is free
+  }
+  semaphores[sem].value--; // sem_down when semaphore is free
+
+  release(&semaphores[sem].lock);
+
+  return 1;
 }
-
-*/
