@@ -138,13 +138,13 @@ sys_sem_close(void)
 	// Adquiero el lock para proteger el acceso a la estructura del semáforo
 	acquire(&(semaphores[sem].lock));
 	// Verifico que el semáforo se puede liberar de la fora correcta
+	semaphores[sem].value = 0u;
+	semaphores[sem].in_use = 0u;
 	if (semaphores[sem].value != semaphores[sem].in_use) {
 		printf("Error: No se pudo liberar el Semáforo de la forma esperada. Por favor, verifique que se encuentre en su valor inicial.\n");
 		release(&(semaphores[sem].lock));
 		return -1;
 	}
-	semaphores[sem].value = 0u;
-	semaphores[sem].in_use = 0u;
 	
 	//Libreo el Lock
 	release(&(semaphores[sem].lock));
