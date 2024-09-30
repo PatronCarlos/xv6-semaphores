@@ -119,14 +119,40 @@ sys_sem_open(void)
   return 0;
 }
 
-/*A completar
+
 uint64 
 sys_sem_close(void)
-{
+{  
+	/*
+		Libera los recursos asociados a un semáforo
+	*/
+	// Paso el argumento de la función de nivel de usuario a nivel de kernel, que es el ID del proceso.
+  int sem;
+	argint(0, &sem);
+
+	// Verifico que el semáforo sea válido
+	if (sem < 0 || sem >= MAX_SEMAPHORES) {
+		printf("Error: Semáforo inválido. Por favor, asegurese de que el ID del proceso sea el correcto.\n");
+		return -1;
+	}
+	// Adquiero el lock para proteger el acceso a la estructura del semáforo
+	acquire(&(semaphores[sem].lock));
+	// Verifico que el semáforo se puede liberar de la fora correcta
+	if (semaphores[sem].value != semaphores[sem].in_use) {
+		printf("Error: No se pudo liberar el Semáforo de la forma esperada. Por favor, verifique que se encuentre en su valor inicial.\n");
+		release(&(semaphores[sem].lock));
+		return -1;
+	}
+	semaphores[sem].value = 0u;
+	semaphores[sem].in_use = 0u;
+	
+	//Libreo el Lock
+	release(&(semaphores[sem].lock));
+
+	return 0; // Semáforo cerrado con éxito
 
 }
 
-*/
 
 uint64 
 sys_sem_up(void)
