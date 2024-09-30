@@ -126,12 +126,31 @@ sys_sem_close(void)
 
 }
 
+*/
+
 uint64 
 sys_sem_up(void)
 {
+  int sem;
+  argint(0, &sem);
 
+  // Asegurarnos de que el semáforo es válido
+  if (sem < 0 || sem >= MAX_SEMAPHORES) {
+    return -1;  // Código de error si el semáforo no es válido
+  }
+
+  acquire(&semaphores[sem].lock); // Adquiero el lock del semáforo
+
+  semaphores[sem].value++; // Incremento el semáforo
+  
+  if (semaphores[sem].value > 0) { // compurebo si hay que despertar procesos
+    wakeup(&semaphores[sem]);  // Desbloquear procesos que están esperando
+  }
+
+  release(&semaphores[sem].lock); // Libero el lock
+
+  return 0;
 }
-*/
 
 uint64 
 sys_sem_down(void)
