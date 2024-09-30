@@ -5,18 +5,19 @@
 int
 main(int argc, char *argv[])
 {
-  if (argc != 2) { // verifica si el usuario escribió 2 argumentos
-        printf("ERROR: NO HAY SUFICIENTES ARGUMENTOS.\n" ); 
-        printf("Modo de uso: pingpong <número>\n");
-        exit(1);
-      }
-  int N=atoi(argv[1]); //Leerá el segundo argumento (en este caso el que sigue a "pingpong"), y lo pasará a int. si no es número, devuelve 0.
-      if (N<=0) {
-          printf("ERROR: INGRESE UN VALOR POSITIVO.\n");
-          exit(1);
-      }
+  if(argc != 2) { // check if the user wrote 2 arguments
+    printf("ERROR: NO HAY SUFICIENTES ARGUMENTOS.\n" ); 
+    printf("Modo de uso: pingpong <número>\n");
+    exit(1);
+  }
+  int N = atoi(argv[1]); //It will read the second argument (in this case the one following “pingpong”), and pass it to int. if it is not a number, it returns 0.
+  if(N<=0) {
+    printf("ERROR: INGRESE UN VALOR POSITIVO.\n");
+    exit(1);
+  }
   int rc = fork();
   int i = 0;
+  int j = 0;
   int id_sem_child = 0;
   int id_sem_parent = 1;
   if(rc < 0){
@@ -36,14 +37,16 @@ main(int argc, char *argv[])
     sem_close(id_sem_child);
     exit(0);
   } else {  // parent
-    while(i < N){
+    while(j < N){
       sem_down(id_sem_parent); 
       printf("pong\n");
       sem_up(id_sem_child);
-      i++;
+      j++;
     }
+    wait(0);
     sem_close(id_sem_parent);
-    exit(0);
+    sem_close(id_sem_child);
     }
+    return 0;
 }
 
