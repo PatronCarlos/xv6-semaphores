@@ -195,11 +195,11 @@ sys_sem_down(void)
     return -1;
   }
 
-  // by convention: 0 indicates that semaphore is shared between threads in the same process.
+  // Por convención: 0 indica que ese semaforo es compartido entre los hilos del mismo proceso.
   while(semaphores[sem].value == 0) {
-    sleep(&semaphores[sem], &semaphores[sem].lock); // Block the process until semaphore is free
+    sleep(&semaphores[sem], &semaphores[sem].lock); // Bloquea el proceso hasta que el semaforo está libre B
   }
-  semaphores[sem].value--; // sem_down when semaphore is free
+  semaphores[sem].value--; // sem_down cuando el semáforo está libre.
 
   release(&semaphores[sem].lock);
 
