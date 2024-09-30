@@ -97,24 +97,23 @@ sys_sem_open(void)
   int sem, value;
   argint(0, &sem);
   argint(1, &value);
-//argint: indice primero y luego puntero a variable int. 0 es indice de sem, 1 de value.
 
-  if (sem < 0 || value < 0 ||sem >= MAX_SEMAPHORES) {
+  if (sem < 0 || value < 0 || sem >= MAX_SEMAPHORES) {
     return -1;
   }
 
   acquire(&semaphores[sem].lock); 
-  //Busca obtener el lock del semaforo en posición sem.
-  //Esto impide que otros procesos trabajen con ese semáforo mientras sem_open lo use.
+  // Attempts to acquire the lock of the semaphore at position sem.
+  // This prevents other processes from working with that semaphore while sem_open is using it.
 
-  if (semaphores[sem].in_use) { //si ya estaba en uso, devuelve error.
+  if (semaphores[sem].in_use) { // If it was already in use, return error.
     release(&semaphores[sem].lock);
     return -1;
   } 
 
-  semaphores[sem].in_use = true; //Activa el semáforo para que pueda ser modificado por sem_up y sem_down
+  semaphores[sem].in_use = true; // Activates the semaphore so it can be modified by sem_up and sem_down.
   semaphores[sem].value = value;
-  release(&semaphores[sem].lock); //libera el lock, así lo pueden usar otros programas.
+  release(&semaphores[sem].lock); // Releases the lock, allowing other programs to use it.
 
   return 0;
 }
@@ -124,33 +123,32 @@ uint64
 sys_sem_close(void)
 {  
 	/*
-		Libera los recursos asociados a un semáforo
+		Frees the resources associated with a semaphore.
 	*/
-	// Paso el argumento de la función de nivel de usuario a nivel de kernel, que es el ID del proceso.
+	// Pass the user-level function argument to kernel level, which is the semaphore ID.
   int sem;
 	argint(0, &sem);
 
-	// Verifico que el semáforo sea válido
+	// Verify that the semaphore is valid.
 	if (sem < 0 || sem >= MAX_SEMAPHORES) {
-		printf("Error: Semáforo inválido. Por favor, asegurese de que el ID del proceso sea el correcto.\n");
+		printf("Error: Invalid semaphore. Please ensure that the process ID is correct.\n");
 		return -1;
 	}
-	// Adquiero el lock para proteger el acceso a la estructura del semáforo
+	// Acquire the lock to protect access to the semaphore structure.
 	acquire(&(semaphores[sem].lock));
-	// Verifico que el semáforo se puede liberar de la fora correcta
+	// Verify that the semaphore can be freed in the correct way.
 	semaphores[sem].value = 0u;
 	semaphores[sem].in_use = 0u;
 	if (semaphores[sem].value != semaphores[sem].in_use) {
-		printf("Error: No se pudo liberar el Semáforo de la forma esperada. Por favor, verifique que se encuentre en su valor inicial.\n");
+		printf("Error: Could not free the semaphore as expected. Please verify that it is at its initial value.\n");
 		release(&(semaphores[sem].lock));
 		return -1;
 	}
 	
-	//Libreo el Lock
+	// Release the lock.
 	release(&(semaphores[sem].lock));
 
-	return 0; // Semáforo cerrado con éxito
-
+	return 0; // Semaphore closed successfully.
 }
 
 
@@ -161,19 +159,19 @@ sys_sem_up(void)
   argint(0, &sem);
 
   
-  if (sem < 0 || sem >= MAX_SEMAPHORES) { // Asegurar si el semáforo es válido
-    return -1;  // Código de error si el semáforo no es válido
+  if (sem < 0 || sem >= MAX_SEMAPHORES) { // Ensure that the semaphore is valid.
+    return -1;  // Error code if the semaphore is not valid.
   }
 
-  acquire(&semaphores[sem].lock); // Adquiero el lock del semáforo
+  acquire(&semaphores[sem].lock); // Acquire the semaphore's lock.
 
-  semaphores[sem].value++; // Incremento el semáforo
+  semaphores[sem].value++; // Increment the semaphore.
   
-  if (semaphores[sem].value > 0) { // compurebo si hay que despertar procesos
-    wakeup(&semaphores[sem]);  // Desbloquear procesos que están esperando
+  if (semaphores[sem].value > 0) { // Check if any processes need to be awakened.
+    wakeup(&semaphores[sem]);  // Unblock processes that are waiting.
   }
 
-  release(&semaphores[sem].lock); // Libero el lock
+  release(&semaphores[sem].lock); // Release the lock.
 
   return 0;
 }
@@ -195,13 +193,14 @@ sys_sem_down(void)
     return -1;
   }
 
-  // Por convención: 0 indica que ese semaforo es compartido entre los hilos del mismo proceso.
+  // By convention: 0 indicates that this semaphore is shared among threads of the same process.
   while(semaphores[sem].value == 0) {
-    sleep(&semaphores[sem], &semaphores[sem].lock); // Bloquea el proceso hasta que el semaforo está libre B
+    sleep(&semaphores[sem], &semaphores[sem].lock); // Blocks the process until the semaphore is free.
   }
-  semaphores[sem].value--; // sem_down cuando el semáforo está libre.
+  semaphores[sem].value--; // sem_down when the semaphore is free.
 
   release(&semaphores[sem].lock);
 
   return 0;
 }
+

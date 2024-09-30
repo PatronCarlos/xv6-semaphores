@@ -13,9 +13,9 @@ struct semaphore {
 };
 
 struct semaphore semaphores[MAX_SEMAPHORES]; 
-/*Cada semáforo tiene un "nombre" que lo identifica con el kernel, en nuestro caso
-los nombres son números enteros entre 0 y un límite máximo. 
-Limite máximo=128*/
+/*Each semaphore has a "name" that identifies it with the kernel; in our case, 
+the names are integer numbers between 0 and a maximum limit. 
+Maximum limit = 128*/
 
 int sem_open(int sem, int value);
 int sem_close(int sem);
