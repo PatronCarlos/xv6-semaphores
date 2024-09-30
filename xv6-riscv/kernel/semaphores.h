@@ -17,10 +17,10 @@ struct semaphore semaphores[MAX_SEMAPHORES];
 los nombres son números enteros entre 0 y un límite máximo. 
 Limite máximo=128*/
 
-
 int sem_open(int sem, int value);
 int sem_close(int sem);
 int sem_up(int sem);
 int sem_down(int sem);
+
 
 #endif 
