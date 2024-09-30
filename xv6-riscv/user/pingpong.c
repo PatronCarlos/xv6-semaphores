@@ -6,12 +6,21 @@ int
 main(int argc, char *argv[])
 {
 
-  printf("se ejecuta esta funcion?\n");
+      if (argc != 2) { // verifica si el usuario escribió 2 argumentos
+        printf("ERROR: NO HAY SUFICIENTES ARGUMENTOS.\n" ); 
+        printf("Modo de uso: pingpong <número>\n");
+        exit(1);
+      }
+    
+    
 
+      int N=atoi(argv[1]); //Leerá el segundo argumento (en este caso el que sigue a "pingpong"), y lo pasará a int. si no es número, devuelve 0.
+      if (N<=0) {
+          printf("ERROR: INGRESE UN VALOR POSITIVO.\n");
+          exit(1);
+      }
+      
       int rc=fork();
-
-      int N=23;
-
       int i=0;
 
 
@@ -62,5 +71,4 @@ main(int argc, char *argv[])
     exit(0);
 
         }
-        // LIbero semáforos
 }
