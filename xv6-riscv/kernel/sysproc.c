@@ -184,20 +184,24 @@ sys_sem_down(void)
   int sem;
   argint(0, &sem);
 
+  if (sem < 0 || sem >= MAX_SEMAPHORES) {
+    return -1;
+  }
+
   acquire(&semaphores[sem].lock); 
 
   if(semaphores[sem].value < 0) { //
     release(&semaphores[sem].lock);
-    return 0; // 0 for an error due to lab2 requirements
+    return -1;
   }
 
   // by convention: 0 indicates that semaphore is shared between threads in the same process.
-  if(semaphores[sem].value == 0) {
+  while(semaphores[sem].value == 0) {
     sleep(&semaphores[sem], &semaphores[sem].lock); // Block the process until semaphore is free
   }
   semaphores[sem].value--; // sem_down when semaphore is free
 
   release(&semaphores[sem].lock);
 
-  return 1;
+  return 0;
 }
