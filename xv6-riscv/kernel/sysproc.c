@@ -134,8 +134,8 @@ sys_sem_up(void)
   int sem;
   argint(0, &sem);
 
-  // Asegurarnos de que el semáforo es válido
-  if (sem < 0 || sem >= MAX_SEMAPHORES) {
+  
+  if (sem < 0 || sem >= MAX_SEMAPHORES) { // Asegurar si el semáforo es válido
     return -1;  // Código de error si el semáforo no es válido
   }
 
