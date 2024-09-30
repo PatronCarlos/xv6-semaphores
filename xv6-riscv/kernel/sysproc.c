@@ -114,57 +114,48 @@ sys_sem_open(void)
   semaphores[sem].in_use = true; // Activates the semaphore so it can be modified by sem_up and sem_down.
   semaphores[sem].value = value;
   release(&semaphores[sem].lock); // Releases the lock, allowing other programs to use it.
-
+  
   return 0;
 }
-
 
 uint64 
 sys_sem_close(void)
 {  
-	/*
-		Frees the resources associated with a semaphore.
-	*/
-	// Pass the user-level function argument to kernel level, which is the semaphore ID.
-  int sem;
-	argint(0, &sem);
-
-	// Verify that the semaphore is valid.
-	if (sem < 0 || sem >= MAX_SEMAPHORES) {
-		printf("Error: Invalid semaphore. Please ensure that the process ID is correct.\n");
-		return -1;
-	}
-	// Acquire the lock to protect access to the semaphore structure.
-	acquire(&(semaphores[sem].lock));
-	// Verify that the semaphore can be freed in the correct way.
-	semaphores[sem].value = 0u;
-	semaphores[sem].in_use = 0u;
-	if (semaphores[sem].value != semaphores[sem].in_use) {
-		printf("Error: Could not free the semaphore as expected. Please verify that it is at its initial value.\n");
-		release(&(semaphores[sem].lock));
-		return -1;
-	}
-	
-	// Release the lock.
-	release(&(semaphores[sem].lock));
-
-	return 0; // Semaphore closed successfully.
+  // Frees the resources associated with a semaphore.
+  // Pass the user-level function argument to kernel level, which is the semaphore ID.
+   int sem;
+  argint(0, &sem);
+  // Verify that the semaphore is valid.
+  if (sem < 0 || sem >= MAX_SEMAPHORES) {
+  	printf("ERROR: Invalid semaphore. Please ensure that the process ID is correct.\n");
+  	return -1;
+  }
+  // Acquire the lock to protect access to the semaphore structure.
+  acquire(&(semaphores[sem].lock));
+  // Verify that the semaphore can be freed in the correct way.
+  semaphores[sem].value = 0u;
+  semaphores[sem].in_use = 0u;
+  if (semaphores[sem].value != semaphores[sem].in_use) {
+  	printf("ERROR: Could not free the semaphore as expected. Please verify that it is at its initial value.\n");
+  	release(&(semaphores[sem].lock));
+  	return -1;
+  }
+  
+  release(&(semaphores[sem].lock)); // Release the lock.
+  return 0; // Semaphore closed successfully.
 }
-
 
 uint64 
 sys_sem_up(void)
 {
   int sem;
   argint(0, &sem);
-
   
   if (sem < 0 || sem >= MAX_SEMAPHORES) { // Ensure that the semaphore is valid.
     return -1;  // Error code if the semaphore is not valid.
   }
 
   acquire(&semaphores[sem].lock); // Acquire the semaphore's lock.
-
   semaphores[sem].value++; // Increment the semaphore.
   
   if (semaphores[sem].value > 0) { // Check if any processes need to be awakened.
@@ -203,4 +194,3 @@ sys_sem_down(void)
 
   return 0;
 }
-
