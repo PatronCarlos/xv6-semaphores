@@ -187,6 +187,10 @@ void            virtio_disk_intr(void);
 
 // semaphores.c
 void semaphores_init();
+int sem_open(int sem, int value);
+int sem_close(int sem);
+int sem_up(int sem);
+int sem_down(int sem);
 
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x)/sizeof((x)[0]))
