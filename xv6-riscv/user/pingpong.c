@@ -6,13 +6,13 @@ int
 main(int argc, char *argv[])
 {
   if(argc != 2) { // check if the user wrote 2 arguments
-    printf("ERROR: NO HAY SUFICIENTES ARGUMENTOS.\n" ); 
-    printf("Modo de uso: pingpong <número>\n");
+    fprintf(2, "ERROR: NO HAY SUFICIENTES ARGUMENTOS.\n" ); 
+    fprintf(2, "Modo de uso: pingpong <número>\n");
     exit(1);
   }
   int N = atoi(argv[1]); //It will read the second argument (in this case the one following “pingpong”), and pass it to int. if it is not a number, it returns 0.
   if(N<=0) {
-    printf("ERROR: INGRESE UN VALOR POSITIVO.\n");
+    fprintf(2, "ERROR: INGRESE UN VALOR POSITIVO.\n");
     exit(1);
   }
   int rc = fork();
@@ -49,4 +49,3 @@ main(int argc, char *argv[])
     }
     return 0;
 }
-
