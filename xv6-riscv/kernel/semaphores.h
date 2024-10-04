@@ -11,9 +11,11 @@ struct semaphore {
   struct spinlock lock;
 };
 
-struct semaphore semaphores[MAX_SEMAPHORES]; 
-/*Each semaphore has a "name" that identifies it with the kernel; in our case, 
-the names are integer numbers between 0 and a maximum limit. 
-Maximum limit = 128*/
+extern struct semaphore semaphores[MAX_SEMAPHORES]; 
+// Each semaphore has a "name" that identifies it with the kernel; in our case, 
+// the names are integer numbers between 0 and a maximum limit. 
+// Maximum limit = 128
+
+void semaphores_init();
 
 #endif 
