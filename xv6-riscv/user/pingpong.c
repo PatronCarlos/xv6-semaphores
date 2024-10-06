@@ -21,7 +21,7 @@ main(int argc, char *argv[])
   int id_sem_child = 0;
   int id_sem_parent = 1;
   if(rc < 0){
-    fprintf(2, "ERROR: pingpong %s failed to fork\n", argv[i]);
+    fprintf(2, "ERROR: falló el fork del pingpong\n", argv[i]);
     exit(1);
   }
   // Init semaphores
