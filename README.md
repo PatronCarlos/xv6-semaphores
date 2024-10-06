@@ -87,10 +87,113 @@ Estas funciones siguen la convención estandar en XV6 y Unix para el **tratamien
 
 ### Pingpong
 
-Implementamos esta función en el área de usuario (**user**):
+Implementamos esta función en el área de usuario (**user**):  
 - user.h : incluímos aquí la firma de las funciones de los semáforos para poder utilizarlas en pingpong.c, dado que esta es la manera que utiliza XV6 para poner a disposición funciones del kernel en user.
 - pingpong.c : hacemos uso de los semáforos para coordinar la ejecución de un proceso padre y otro proceso hijo. Se crea un semáforo para el hijo inicializado en 1 y otro para el padre inicializado en 0. El hijo imprime "ping" y el padre "pong", alternando entre sí usando *sem_down* y *sem_up* para sincronizarse. Cada proceso cierra su semáforo al terminar y se espera que ambos terminen con *wait*.
 
+## Errores  
 
+Notamos que durante ciclos de ejecució de **make** *grade* el test de chequeo de concurrencia falla.
+Con base en lo que aprendimos en el *lab 0*, utilizamos la siguiente linea en el bash para realizar las observaciones:
 
+```
+for i in {0..99}; do make grade | grep "Score:" >> resultados.out; done `
+```
 
+Hemos observado que, al ejecutar esta linea en los distintos ordenadores de los integrantes de este grupo, se presentaron una cantidad variable de errores. (~0-10% observados)
+El error consiste en una desincronización entre el último **"pong"** y el **"done"**.
+
+```
+hart 1 starting
+hart 2 starting
+init: starting sh
+$ pingpong 10 & ; pingpong 10 & ; pingpong 20 ; echo DONE
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pong
+ping
+pDONEo
+ng
+$ qemu-system-riscv64: terminating on signal 15 from pid 109421 (make)
+```  
+
+Algunas de las cosas que probamos:  
+- Inicializar los semáforos con números al "azar". (Basados en el PID)  
+- Inicializar el siguiente semáforo "libre", del arreglo de semáforos.  
+- Cambiar el momento en el que cerrábamos los semáforos. ("Solo en el Hijo", "Solo en el Padre", "Ambos")  
+- Cambiar el valor de inicialización del arreglo de semáforos.  
