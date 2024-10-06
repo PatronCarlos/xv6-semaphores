@@ -2,7 +2,7 @@
 
 ## Introducción
 
-En este laboratorio se implementó un sistema de semáforos para espacio de usuario, que sirven como mecanismo de sincronización entre procesos. Se implementarán en la versión RISC-V de XV6 (sistema operativo con fines académicos) en espacio de kernel, y deberá proveer syscalls accesibles desde espacio de usuario.
+En este laboratorio se implementó un sistema de semáforos para espacio de usuario, que sirven como mecanismo de sincronización entre procesos. Se implementaron en la versión RISC-V de XV6 (sistema operativo con fines académicos) en espacio de kernel, y son syscalls accesibles desde espacio de usuario.
 
 Los semáforos implementados son del tipo *semáforos nombrados*, inspirados en los semáforos definidos por POSIX. A continuación, se listan sus características principales:
 
@@ -58,3 +58,50 @@ ERROR: El número de rounds debe ser mayor a 0.
   docker build --tag 'xv6-env-so' - < Dockerfile.xv6
   docker run -it --rm -v $(pwd):/home/xv6/xv6-riscv xv6-env-so
   ```
+
+## Integrantes
+
+- Beretta, José María
+- Kühn, Matías Ezequiel
+- Patrón, Carlos Antonio
+- Yorbandi, Selien Xavier
+
+## Modalidad de Trabajo
+
+Realizamos *división de tareas* para cada uno de los semáforos y trabajamos en *pair programming* para la función pingpong y para resolver problemas.
+
+Utilizamos la herramienta **Jira** para organizar las tareas mediante un **Kanban**. También mantuvimos comunicación por **Discord** y **Whatsapp**.
+
+Hicimos uso de ramas para evitar conflictos.
+
+## Entrega
+
+Tag: v0.0.2
+
+## Decisiones de diseño
+### Semáforos
+Implementamos los semáforos en el área del **kernel**:
+- semaphores.h : firma de las funciones y tipo opaco.
+- semaphores.c : definimos el struct semaphore y el arreglo de semáforos, además de las funciones:
+  - int sem_open(int sem, int value) : abre un semáforo con el valor value.
+  - int sem_close(int sem) : libera un semáforo en uso.
+  - int sem_up(int sem) : incrementa el semáforo desbloqueando los procesos cuando su valor es 0.
+  - int sem_down(int sem) : decrementa el semáforo bloqueando los procesos cuando su valor es 0.
+  - void semaphores_init() : inicializa el arreglo de semaforos, todos con el valor 0 y sin uso.
+
+Estas funciones siguen la convención estandar en XV6 y Unix para el **tratamiento de errores**. Específicamente en nuestro caso estas funciones retornan 0 en caso de éxito y -1 en caso de error. Nos pareció más adecuado seguir con este patrón para facilitar la claridad y entendimiento de estos semáforos en el marco de XV6.
+
+- defs.h : aquí incluimos la firma de los semáforos para poder ser usados entre funciones del kernel.
+- sysproc.c : dentro tenemos las syscalls para cada semáforo, cada una funciona como una envoltura para las funciones modularizadas en semaphore.c, siguiendo el estilo de xv6 para este archivo.
+- syscall.c : incluimos las syscalls de los semáforos en el arreglo de syscalls con su respectivo prototipo, para que así sean accesibles por las demás funciones del espacio del kernel.
+- main.c : llamamos la función que inicializa el arreglo de semáforos.
+
+### Pingpong
+
+Implementamos esta función en el área de usuario (**user**):
+- user.h : incluímos aquí la firma de las funciones de los semáforos para poder utilizarlas en pingpong.c, dado que esta es la manera que utiliza XV6 para poner a disposición funciones del kernel en user.
+- pingpong.c : hacemos uso de los semáforos para coordinar la ejecución de un proceso padre y otro proceso hijo. Se crea un semáforo para el hijo inicializado en 1 y otro para el padre inicializado en 0. El hijo imprime "ping" y el padre "pong", alternando entre sí usando *sem_down* y *sem_up* para sincronizarse. Cada proceso cierra su semáforo al terminar y se espera que ambos terminen con *wait*.
+
+
+
+
