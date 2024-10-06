@@ -26,18 +26,7 @@ El programa sincroniza la escritura en pantalla de la cadena "ping" y "pong" uti
 - El otro proceso imprime "pong" N veces, sin repetir "pong" dos veces consecutivas sin un "ping" en medio.
 - La secuencia siempre comienza con "ping".
 
-Ejemplo:  
-```bash
-$ pingpong 1
-ping
-pong
-
-En caso de error, se deberá mostrar un mensaje comenzando con `ERROR`.
-
-```bash
-$ pingpong -1
-ERROR: El número de rounds debe ser mayor a 0.
-```
+![Programa](https://i.ibb.co/strBHdP/f0f55cf5-471e-4af5-9f19-22319528fbab.gif)
 
 ## Instalación de XV6 y puesta en marcha
 1. Instalar QEMU:
