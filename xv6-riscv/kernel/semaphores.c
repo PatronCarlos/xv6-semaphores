@@ -14,7 +14,8 @@ struct semaphore {
 
 struct semaphore semaphores[MAX_SEMAPHORES]; 
 
-void semaphores_init()
+void
+semaphores_init()
 {
   for(unsigned int i = 0u; i < MAX_SEMAPHORES; i++) {
     semaphores[i].value = 0;
@@ -23,7 +24,8 @@ void semaphores_init()
   }
 }
 
-int sem_open(int sem, int value)
+int
+sem_open(int sem, int value)
 {
   if (sem < 0 || value < 0 || sem >= MAX_SEMAPHORES) {
     return -1;
@@ -45,7 +47,8 @@ int sem_open(int sem, int value)
   return 0;
 }
 
-int sem_close(int sem)
+int
+sem_close(int sem)
 {
   // Verify that the semaphore is valid.
   if (sem < 0 || sem >= MAX_SEMAPHORES) {
@@ -67,7 +70,8 @@ int sem_close(int sem)
   return 0; // Semaphore closed successfully.
 }
 
-int sem_up(int sem)
+int
+sem_up(int sem)
 {
  if (sem < 0 || sem >= MAX_SEMAPHORES) { // Ensure that the semaphore is valid.
     return -1;  // Error code if the semaphore is not valid.
@@ -85,7 +89,8 @@ int sem_up(int sem)
   return 0;
 }
 
-int sem_down(int sem)
+int
+sem_down(int sem)
 {
   if (sem < 0 || sem >= MAX_SEMAPHORES) {
     return -1;
