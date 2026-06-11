@@ -1,5 +1,5 @@
 # Laboratorio 2: Semáforos en XV6  
-🇬🇧 English version: README.md
+🇬🇧 English version: [README.md](README.md)
 ## Introducción
 En este laboratorio se implementó un sistema de semáforos para espacio de usuario, que sirven como mecanismo de sincronización entre procesos. Se implementaron en la versión RISC-V de XV6 (sistema operativo con fines académicos) en espacio de kernel, y son syscalls accesibles desde espacio de usuario.  
 Los semáforos implementados son del tipo *semáforos nombrados*, inspirados en los semáforos definidos por POSIX.  
